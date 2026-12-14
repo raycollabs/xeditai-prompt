@@ -1,0 +1,162 @@
+{
+  "revision": "exchange-reference-3+trading-reporting-v4-1+application-v1",
+  "bindings": {
+    "trade_booking_rules": {
+      "scope": "private",
+      "role": "ontology_lookup",
+      "provider": {
+        "command": "{python}",
+        "cwd": ".",
+        "args": [
+          "-B",
+          "tunrai_postgres.py"
+        ]
+      },
+      "tool": "trade_booking_rules",
+      "description": "Read canonical Trade Booking rules before changing how orders are accepted, booked or valued. Choose transaction for stable request IDs, commit, locks and acknowledgement; workflow for UI and lifecycle; valuation for valuation and its tests.",
+      "arguments": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "instrument",
+          "focus"
+        ],
+        "properties": {
+          "instrument": {
+            "enum": [
+              "equity",
+              "future",
+              "option"
+            ]
+          },
+          "focus": {
+            "enum": [
+              "transaction",
+              "workflow",
+              "valuation"
+            ]
+          }
+        }
+      }
+    },
+    "architecture_guidance": {
+      "scope": "private",
+      "role": "semantic_lookup",
+      "provider": {
+        "command": "{python}",
+        "cwd": ".",
+        "args": [
+          "-B",
+          "tunrai_postgres.py"
+        ]
+      },
+      "tool": "architecture_guidance",
+      "description": "Read independent generic engineering rules. For background workers, queues, concurrent bookings and retries, choose queue_runtime. Choose workflow_boundaries for module ownership and adapters, or data_access for reads and caching.",
+      "arguments": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "focus"
+        ],
+        "properties": {
+          "focus": {
+            "enum": [
+              "queue_runtime",
+              "workflow_boundaries",
+              "data_access"
+            ]
+          }
+        }
+      }
+    },
+    "project_context": {
+      "role": "semantic_lookup",
+      "scope": "private",
+      "description": "Read a pinned project decision or verification result. Use queue_replay for the approved outbox and inbox blueprint and report_access for the trading report access decision.",
+      "provider": {
+        "command": "{python}",
+        "cwd": ".",
+        "args": [
+          "-B",
+          "tunrai_postgres.py"
+        ]
+      },
+      "tool": "project_context",
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "enum": [
+              "queue_replay",
+              "report_access"
+            ]
+          }
+        },
+        "required": [
+          "topic"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "prompt_guidance": {
+      "role": "semantic_lookup",
+      "scope": "private",
+      "description": "Read published Tunrai prompt questions to catch missing acceptance criteria. Use command_retry for key source, simultaneous requests, changed input and earlier results. Use event_intake for event order and replay, or ledger for accounting.",
+      "provider": {
+        "command": "{python}",
+        "cwd": ".",
+        "args": [
+          "-B",
+          "tunrai_postgres.py"
+        ]
+      },
+      "tool": "prompt_guidance",
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "enum": [
+              "command_retry",
+              "event_intake",
+              "ledger"
+            ]
+          }
+        },
+        "required": [
+          "topic"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "application_guidelines": {
+      "role": "semantic_lookup",
+      "scope": "private",
+      "description": "Read application-specific trading guidelines for closing report correctness, governance access or report shape. Use close_correctness when a change affects the trading close or reporting cutoff.",
+      "provider": {
+        "command": "{python}",
+        "cwd": ".",
+        "args": [
+          "-B",
+          "tunrai_postgres.py"
+        ]
+      },
+      "tool": "application_guidelines",
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "enum": [
+              "close_correctness",
+              "report_access",
+              "report_shape"
+            ]
+          }
+        },
+        "required": [
+          "topic"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

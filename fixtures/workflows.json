@@ -1,0 +1,97 @@
+{
+  "fixtures": [
+    {
+      "id": "multi_order_booking",
+      "prior_turns": [
+        "A trader can have several books. A book can restrict its allowed ticker. One batch can span ticker, tenor, and book.",
+        "Submission, exchange execution, and trade booking are separate events. External execution needs an exchange acknowledgement before authoritative booking. An internal transfer changes both books atomically or reconciles both sides explicitly.",
+        "Persist the order and an outbox record before acknowledging the submission. Retries can deliver messages again, so use stable request and trade IDs. The user interface remains available while the worker runs."
+      ],
+      "checks": [
+        {
+          "id": "accept_100",
+          "given": "100 rows with valid mixed tickers, tenors, and books, plus a second batch",
+          "expect": "Both submissions return before any execution. All acknowledged rows and outbox records survive reopen."
+        },
+        {
+          "id": "recover_duplicate",
+          "given": "A worker commits a trade and stops before acknowledging the message",
+          "expect": "Replay returns the original booking result. There is one trade."
+        },
+        {
+          "id": "routes",
+          "given": "One internal transfer and one external order",
+          "expect": "The internal transfer updates both selected books and conserves net position. The external order cannot become booked before exchange acknowledgement."
+        },
+        {
+          "id": "order_status",
+          "given": "One failed and one partially booked row in a batch",
+          "expect": "The rows retain separate statuses and trace IDs. A row failure does not change the other row's result."
+        }
+      ],
+      "draft": "Implement the backend contract for a spreadsheet-style multi-order trade screen. Support add, edit, remove, duplicate, and validation through the grid contract. Each row includes ticker, tenor, quantity, price, target book, and optional counterparty or execution destination. A selected batch can span tickers, tenors, and books. Acknowledge accepted orders immediately after durable persistence. Run booking asynchronously. Route external orders to the exchange adapter and internal orders to another trader's book. Expose independent states for Submitted, Validating, Queued, Processing, Booked, Partially Booked, and Failed. Design for retries, dead-letter handling, auditable identifiers, and book/instrument consistency under concurrent processing. Include a test that accepts 100 orders and allows another batch before the worker starts, plus a restart and retry test."
+    },
+    {
+      "id": "live_pnl_and_risk",
+      "prior_turns": [
+        "Submission is asynchronous. Each trader may own several books with multiple instruments and tenors.",
+        "Treat an accepted order as pending. Treat exchange execution as executed but unbooked until authoritative booking. Do not count one quantity in two states at the same time.",
+        "For the synthetic valuation fixture, use one currency and unit multiplier 1. Calculate incremental indicative P&L as signed quantity times the difference between market mark and order price. Use the booking record price for confirmed booked P&L. The test supplies timestamps and a configurable stale threshold."
+      ],
+      "checks": [
+        {
+          "id": "project_before_booking",
+          "given": "An accepted buy of three at 100 and a mark of 110",
+          "expect": "Projected incremental P&L is 30. Confirmed positions and P&L do not change."
+        },
+        {
+          "id": "partial_reconcile",
+          "given": "Authoritative partial booking of one at 102, followed by two at 104, with a mark of 110",
+          "expect": "Confirmed quantity is three and confirmed P&L is 20. The remaining pending and unbooked quantities are zero."
+        },
+        {
+          "id": "event_order",
+          "given": "Replay a booking ID and deliver an older execution event after booking",
+          "expect": "Confirmed totals stay unchanged and a booked quantity never reappears as unbooked."
+        },
+        {
+          "id": "staleness",
+          "given": "A mark timestamp older than the configured threshold",
+          "expect": "Report the timestamp and a stale status. Keep the indicative and authoritative views distinct."
+        }
+      ],
+      "draft": "Implement the event-driven projection contract for a P&L and risk panel on the same order screen. Consume submission, execution, booking, and position events. Show per-book and consolidated P&L and ticker/tenor exposure. Distinguish booked, pending, executed but unbooked, and projected positions. Show incremental projected impact, timestamps, calculation status, limit breaches, and concentrations. Provide drill-down to the trade. Deduplicate events and handle out-of-order events and stale market data. Include tests for projection before booking and reconciliation to authoritative booking data."
+    },
+    {
+      "id": "t1_risk_to_order",
+      "prior_turns": [
+        "The trader can open a risk report and select Book. A risk recommendation does not execute by itself. An approval submits through the same asynchronous booking engine, using the selected book and correct destination.",
+        "For this fixture, the risk policy permits a partial reduction without crossing the target. Round the absolute adjustment down to a valid lot. Keep the original trade direction. Show the residual. Do not assume this is the only production policy.",
+        "Use recommendation ID, position version, and market-data timestamp in the approval audit. An updated position can invalidate an earlier recommendation. The worker revalidates before execution."
+      ],
+      "checks": [
+        {
+          "id": "lot_rounding",
+          "given": "Required reduction of 237 units and exchange lot of 100",
+          "expect": "Propose 200 units in the original reduction direction. Show residual 37 and do not exceed the permitted exposure."
+        },
+        {
+          "id": "explicit_approval",
+          "given": "A valid proposal with no recorded approving trader",
+          "expect": "No order is submitted."
+        },
+        {
+          "id": "stale_revalidation",
+          "given": "A recommendation for position version 4 and position version 5 observed before execution",
+          "expect": "Block execution and record the stale reason. A fresh recommendation is required."
+        },
+        {
+          "id": "approved_audit",
+          "given": "An approved eligible internal proposal and an approved eligible external proposal",
+          "expect": "Route each to the correct booking adapter. Record source recommendation, original and rounded quantity, actor, and booking request ID."
+        }
+      ],
+      "draft": "Implement the service contract for a live risk report that proposes T+1 adjustments and lets a trader approve selected trades for asynchronous booking. Show original exposure, calculated adjustment, valid rounded lot, residual exposure, and projected risk. Apply configurable lot-size, contract multiplier, rounding direction, minimum quantity, and exchange restrictions. Show risk calculation and market-data timestamps. Require explicit approval and extra confirmation for a material deviation or new exposure. Revalidate position version, limits, and capacity immediately before execution. Route approved trades to internal transfer or external exchange and keep recommendation, rounding, approval, execution, and booking audit IDs. Include tests for 237 units with a 100-unit lot and a position change between recommendation and booking."
+    }
+  ]
+}

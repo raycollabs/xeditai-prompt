@@ -1,0 +1,29 @@
+{
+  "kafka": {
+    "draft": "Let me submit a batch of trades through Kafka and keep entering orders while they book.",
+    "sha256": "85fc8d750aea210b03dde15440e7a00c0745963b3c0118bc5b5d98f1bcbd9bd2",
+    "bindings": [
+      "workflow_spec",
+      "trade_booking_rules",
+      "architecture_guidance",
+      "prompt_guidance"
+    ]
+  },
+  "pnl": {
+    "draft": "Show the P&L impact of new trades while my orders are still booking.",
+    "sha256": "70ad489aa2c696ef5a47e691a6d7c2005674b98f103271bd3b5dff84680639f1",
+    "bindings": [
+      "workflow_spec",
+      "prompt_guidance"
+    ]
+  },
+  "rounding": {
+    "draft": "Let me book T+1 risk adjustments after reviewing the rounded lots.",
+    "sha256": "d1fa59d21267dbc6bdd98f8052fae56dc12178cbce145c86f212eb49a2361145",
+    "bindings": [
+      "workflow_spec",
+      "trade_booking_rules",
+      "prompt_guidance"
+    ]
+  }
+}

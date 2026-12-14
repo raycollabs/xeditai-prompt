@@ -1,0 +1,4 @@
+mcp==2.3.0
+jsonschema==4.26.0
+httpx2==2.13.1
+psycopg[binary]==3.3.9

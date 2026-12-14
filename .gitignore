@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+profiles.local.json
+private/
+*.sqlite*
+*.log
+.env*
+*.local.json
