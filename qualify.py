@@ -50,7 +50,7 @@ async def run(args):
     for binding in profile["bindings"].values():
         provider = binding["provider"]
         provider["cwd"] = str(ROOT)
-        provider["args"].extend(["--tunrai", str(ROOT / "vendor/tunrai-prompt-reader/tunrai"),
+        provider["args"].extend(["--tunrai", str(ROOT / "vendor/xeditai-prompt-reader/tunrai"),
                                  "--settings", str(args.settings.resolve(strict=True)),
                                  "--database", args.database, "--port", str(args.port),
                                  "--blueprint", str(args.blueprint.resolve(strict=True))])

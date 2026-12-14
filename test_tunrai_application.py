@@ -8,7 +8,7 @@ from tunrai_application import APPLICATION_POLICIES, CONTEXT_RECORDS, PROMPT_CHE
 from tunrai_starter import read_starter, local_evidence
 
 
-TUNRAI = Path(__file__).resolve().parent / "vendor/tunrai-prompt-reader" / "tunrai"
+TUNRAI = Path(__file__).resolve().parent / "vendor/xeditai-prompt-reader" / "tunrai"
 
 
 class TestApplicationKnowledge(unittest.TestCase):

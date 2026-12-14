@@ -1,3 +1,3 @@
-[submodule "vendor/tunrai-prompt-reader"]
-	path = vendor/tunrai-prompt-reader
-	url = https://github.com/raycollabs/tunrai-prompt-reader.git
+[submodule "vendor/xeditai-prompt-reader"]
+	path = vendor/xeditai-prompt-reader
+	url = https://github.com/raycollabs/xeditai-prompt-reader.git
