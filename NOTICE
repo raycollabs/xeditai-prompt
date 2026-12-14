@@ -1,0 +1,22 @@
+xeditai-prompt v0.1.0
+Copyright 2026 raycollabs
+
+Created using Bonsai by Prism ML.
+Copyright 2026-present Prism ML, Inc.
+https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF
+
+The upstream model derives from Qwen3.8-27B, Copyright 2026 Alibaba Cloud.
+https://huggingface.co/Qwen/Qwen3.8-27B/blob/main/LICENSE
+
+Prism ML credits the Bonsai 2 27B MTP head and Unsloth's UD-Q4_K_M
+conversion of Qwen3.8-27B for the initialization of its fine-tuned
+MTP draft head (blk.64). These upstream works use Apache License 2.0.
+https://huggingface.co/unsloth/Qwen3.8-27B-GGUF
+https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/blob/main/NOTICE.txt
+
+Changes by raycollabs
+We trained a separate LoRA adapter for implementation briefs, exported
+it to GGUF and replaced two local path strings in its metadata.
+The distribution contains no base weights. See model/MODEL_CARD.md.
+
+The pinned xeditai-prompt-reader submodule retains its LICENSE and NOTICE.

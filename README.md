@@ -1,4 +1,6 @@
-# xeditai-prompt · revision 7
+# xeditai-prompt v0.1.0 · model revision 7
+
+The plugin and revision 7 adapter are licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution. Download the [PTQ1_0 base weights](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/blob/main/Ternary-Bonsai-2.5-27B-PTQ1_0.gguf) separately.
 
 Run a local MCP server to enhance prompts and prepare evidence-backed briefs. Review the resulting text before execution. The default profile uses a loopback model. The trade-demo profile uses synthetic data.
 

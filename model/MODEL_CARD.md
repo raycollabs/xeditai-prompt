@@ -12,7 +12,7 @@ The Kafka, P&L and T+1 briefs matched their accepted hashes with live PostgreSQL
 
 ## Distribution
 
-The package contains the adapter and synthetic regression fixtures. It excludes base weights, training records, database dumps and credentials. Verify redistribution terms for the adapter and underlying model before publishing. No new license is granted by this card.
+Release v0.1.0 includes the revision 7 LoRA adapter and synthetic regression fixtures under [Apache-2.0](../LICENSE). It excludes base weights, training records, database dumps and credentials. See the [attribution notice](../NOTICE) and [upstream model card](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF). The PTQ1_0 file digest in SHA256SUMS matches the upstream file.
 
 ## Artifact identity
 
