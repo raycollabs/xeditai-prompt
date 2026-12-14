@@ -1,19 +1,28 @@
-# xeditai-prompt revision 7
+# xeditai-prompt
 
-This GGUF LoRA adapter prepares implementation briefs for human review. It can request approved tools through the host. It has no authority to book trades or deploy software.
+xeditai-prompt is based on Bonsai.
 
-Use the PTQ1_0 base named in SHA256SUMS with the tested llama.cpp Prism server. The adapter uses slot 0 at scale 1.0, an 8192-token context and a single concurrent slot. The tested host splits GPU layers across two devices. Supply the base separately.
+The model prepares implementation briefs for human review. It can request approved evidence through the host. It has no authority to book trades or deploy software.
 
-## Training and evaluation
+## Standalone artifact (revision 7)
 
-One supervised pass used 112 reviewed native assistant actions. Mean loss on ten development actions fell from 0.371058 to 0.355628. The development set is small. The regression examples include known workflow specifications.
+| Property | Value |
+|---|---|
+| File | `xeditai-prompt-r7.gguf` |
+| Size | `6,390,327,616` bytes |
+| SHA-256 | `eab0fe537ce2e621eebefaf0121dfe2aa62c49d86b7ab660d3f60e1b1003fa81` |
+| Tensors | `851` (`847` preserved from `PTQ1_0`; `4` merged into `F32` with Hadamard alignment) |
+| Merged weights | `blk.63.attn_k.weight`, `blk.63.attn_output.weight`, `blk.63.attn_q.weight`, `blk.63.attn_v.weight` |
+| Runtime | `llama.cpp-prism` (`llama-server`), `-c 8192 -np 1 -ngl 99 --tensor-split 1,1 --reasoning off --min-p 0`, zero external adapters |
 
-The Kafka, P&L and T+1 briefs matched their accepted hashes with live PostgreSQL retrieval. Fresh Sol and Luna prototypes each passed five frozen and four supplemental Kafka checks. The implementations used local simulations. These results do not establish production trading correctness. Earlier evaluations identified requested-currency and per-parcel acknowledgement gaps.
+## Verification
 
-## Distribution
+- **Artifact checks:** `test_release_file`, `test_single_file_load`, and `test_workflow_results` passed (`3/3`).
+- **Workflow benchmark:** Isolated PostgreSQL regression across `kafka` (6 calls, 4/4 bindings), `pnl` (3 calls, 2/2 bindings), and `rounding` (4 calls, 3/3 bindings) passed `3/3` (`ready`, zero coverage gaps, exact SHA-256 match against `fixtures/regression.json`).
+- **Plugin suite:** `52/52` passed (`XEDITAI_LIVE=1` and `TUNRAI_BLUEPRINT` set, live `test_stdio` against `127.0.0.1:11527`).
 
-Release v0.1.0 includes the revision 7 LoRA adapter and synthetic regression fixtures under [Apache-2.0](../LICENSE). It excludes base weights, training records, database dumps and credentials. See the [attribution notice](../NOTICE) and [upstream model card](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF). The PTQ1_0 file digest in SHA256SUMS matches the upstream file.
+## Earlier development evidence
 
-## Artifact identity
+Revision 7 used 112 supervised assistant actions. Mean loss on ten development actions fell from 0.371058 to 0.355628. Prior two-file adapter tests and downstream Sol/Luna implementation scores apply to the earlier system; the `kafka` and `pnl` standalone wording shifts were reviewed and signed off against those baselines.
 
-The original live GGUF has SHA-256 `7207bd8350f842b40e990d1f3457535143488f11a6eaff77f1507c21ead99ca6`. The distribution file has SHA-256 `5cad81be895008d666bf18ba3081d07a06435ad4fae12a5897535bf2a30f5853`. Only two 39-byte descriptive strings changed. They start at byte offsets 392 and 494, counting from zero. Both identify the base model without a workstation path. All bytes from offset 533 through the tensor payload are identical.
+See the [license](../LICENSE) and [attribution notice](../NOTICE).

@@ -55,18 +55,24 @@ async def run(args):
                                  "--database", args.database, "--port", str(args.port),
                                  "--blueprint", str(args.blueprint.resolve(strict=True))])
     config["profiles"][PROFILE] = profile
-    config["model"].update(url=args.endpoint.rstrip("/") + "/v1/chat/completions", lora=[{"id": 0, "scale": 1.0}])
+    model_update = {"url": args.endpoint.rstrip("/") + "/v1/chat/completions"}
+    if args.legacy_lora:
+        model_update["lora"] = [{"id": 0, "scale": 1.0}]
+    config["model"].update(**model_update)
     tasks = regression_tasks(config)
     results = []
     async with httpx2.AsyncClient(base_url=args.endpoint, timeout=10, trust_env=False) as client:
         adapters = (await client.get("/lora-adapters")).raise_for_status().json()
-        if len(adapters) != 1 or adapters[0]["id"] != 0 or adapters[0]["scale"] != 1.0:
-            raise ValueError("Expected only revision 7 at scale 1")
-        active = Path(adapters[0]["path"])
-        if active.stat().st_size != ADAPTER.stat().st_size:
-            raise ValueError("Unexpected adapter size")
-        if sha256(active.read_bytes()).hexdigest() != "7207bd8350f842b40e990d1f3457535143488f11a6eaff77f1507c21ead99ca6":
-            verify(active, ADAPTER.name)
+        if args.legacy_lora:
+            if len(adapters) != 1 or adapters[0]["id"] != 0 or adapters[0]["scale"] != 1.0:
+                raise ValueError("Expected only revision 7 at scale 1")
+            active = Path(adapters[0]["path"])
+            if active.stat().st_size != ADAPTER.stat().st_size:
+                raise ValueError("Unexpected adapter size")
+            if sha256(active.read_bytes()).hexdigest() != "7207bd8350f842b40e990d1f3457535143488f11a6eaff77f1507c21ead99ca6":
+                verify(active, ADAPTER.name)
+        elif adapters:
+            raise ValueError("Unexpected external adapter")
         with TemporaryDirectory() as directory:
             profile_path = Path(directory) / "profile.json"
             profile_path.write_text(json.dumps(config), encoding="utf-8")
@@ -76,9 +82,12 @@ async def run(args):
                 async def record(model, instructions, data, schema):
                     result = await brief_action(model, instructions, data, schema, usage=usage)
                     slot = (await client.get("/slots")).raise_for_status().json()[0]
-                    scale = slot["params"]["lora"]
-                    if scale != [{"id": 0, "scale": 1.0}]:
-                        raise RuntimeError("The current request did not use the pilot at scale 1")
+                    scale = slot["params"].get("lora", [])
+                    if args.legacy_lora:
+                        if scale != [{"id": 0, "scale": 1.0}]:
+                            raise RuntimeError("The current request did not use the pilot at scale 1")
+                    elif scale:
+                        raise RuntimeError("Unexpected adapter")
                     actions.append(result)
                     scales.append(scale)
                     return result
@@ -102,4 +111,5 @@ if __name__ == "__main__":
     parser.add_argument("--blueprint", type=Path, required=True)
     parser.add_argument("--port", type=int, default=54410)
     parser.add_argument("--database", type=database_name, required=True)
+    parser.add_argument("--legacy-lora", action="store_true")
     asyncio.run(run(parser.parse_args()))

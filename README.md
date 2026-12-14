@@ -1,8 +1,10 @@
-# xeditai-prompt v0.1.0 · model revision 7
+# xeditai-prompt
 
-The plugin and revision 7 adapter are licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution. Download the [PTQ1_0 base weights](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/blob/main/Ternary-Bonsai-2.5-27B-PTQ1_0.gguf) separately.
+The release target is a runnable **xeditai-prompt** model with tests and benchmarks tied to its exact file hash. Users should be able to load it directly. See the [model card](model/MODEL_CARD.md) for release criteria.
 
-Run a local MCP server to enhance prompts and prepare evidence-backed briefs. Review the resulting text before execution. The default profile uses a loopback model. The trade-demo profile uses synthetic data.
+The v0.1.0 tag covers the plugin and the earlier development package. The [Apache-2.0 license](LICENSE) and [attribution](NOTICE) accompany the plugin.
+
+Run a local MCP server to enhance prompts and prepare evidence-backed briefs. Review the resulting text before execution. Both the default and trade-demo profiles use xeditai-prompt on loopback. The trade-demo profile uses synthetic data.
 
 ## Setup
 
@@ -26,19 +28,9 @@ python -m pip install -r requirements-win-py313.lock
 
 Use requirements.txt for other supported Python environments. The optional xeditai-ctx client is independent of this server.
 
-## Run
+## Connect the plugin
 
-Check the packaged adapter.
-
-```bash
-python serve.py --verify-only
-```
-
-Supply the base model and llama.cpp Prism executable through BASE_GGUF and LLAMA_SERVER. See the [model card](model/MODEL_CARD.md). Skip startup if the qualified service already runs on 127.0.0.1 port 11527.
-
-```bash
-python serve.py --base "$BASE_GGUF" --server "$LLAMA_SERVER"
-```
+Start the tested xeditai-prompt model with a compatible local inference server on port 11527 (for example `python serve.py --model path/to/xeditai-prompt-r7.gguf`). The plugin connects to that server. Use `qualify.py` for standalone qualification; `--base` on `serve.py` and `--legacy-lora` on `qualify.py` apply only to the earlier two-file development package.
 
 In the MCP client, register the absolute path of the virtual environment Python executable with the absolute path of server.py as the argument. Use stdio. The following command starts the same server from an activated environment.
 
@@ -56,10 +48,4 @@ Run the local suite. Set XEDITAI_LIVE=1 to include the live MCP check. Set TUNRA
 python -B -m unittest discover -v
 ```
 
-For integration qualification, point TUNRAI_SETTINGS to an external settings file containing the passwords map for tunrai_runtime. Set TUNRAI_DATABASE to the prepared database name. Use a read-only role with access to the pinned exchange-reference revision 3, trading-reporting-v4 revision 1, policy projection and published prompt checklist. The integration suite needs PostgreSQL on loopback and the live adapter file accessible from this host. It does not provision records.
-
-```bash
-python -B qualify.py --settings "$TUNRAI_SETTINGS" --database "$TUNRAI_DATABASE" --blueprint "$TUNRAI_BLUEPRINT" --port 54410
-```
-
-The command checks the three regression briefs, ordered tool lookups, scale and hashes. A missing lookup or changed output fails qualification. Credentials, raw tool results and model training data are excluded from this repository.
+These tests cover the plugin. Report the model checksum, inference settings and workflow results separately.

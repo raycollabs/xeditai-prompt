@@ -1,4 +1,4 @@
-xeditai-prompt v0.1.0
+xeditai-prompt revision 7
 Copyright 2026 raycollabs
 
 Created using Bonsai by Prism ML.
@@ -15,8 +15,8 @@ https://huggingface.co/unsloth/Qwen3.8-27B-GGUF
 https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/blob/main/NOTICE.txt
 
 Changes by raycollabs
-We trained a separate LoRA adapter for implementation briefs, exported
-it to GGUF and replaced two local path strings in its metadata.
-The distribution contains no base weights. See model/MODEL_CARD.md.
+We trained the model for implementation briefs, merged updates into four
+final-layer attention projections, stored the merged weights in FP32 and
+updated the model name. See model/MODEL_CARD.md.
 
 The pinned xeditai-prompt-reader submodule retains its LICENSE and NOTICE.
