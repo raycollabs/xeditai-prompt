@@ -8,7 +8,7 @@ The model prepares implementation briefs for human review. It can request approv
 
 | Property | Value |
 |---|---|
-| File | `xeditai-prompt-r7.gguf` |
+| File | [`xeditai-prompt-r7.gguf`](https://huggingface.co/xeditai/xeditai-prompt-GGUF/blob/main/xeditai-prompt-r7.gguf) ([Hugging Face repo](https://huggingface.co/xeditai/xeditai-prompt-GGUF)) |
 | Size | `6,390,327,616` bytes |
 | SHA-256 | `eab0fe537ce2e621eebefaf0121dfe2aa62c49d86b7ab660d3f60e1b1003fa81` |
 | Tensors | `851` (`847` preserved from `PTQ1_0`; `4` merged into `F32` with Hadamard alignment) |

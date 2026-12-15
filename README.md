@@ -30,7 +30,7 @@ Use requirements.txt for other supported Python environments. The optional xedit
 
 ## Connect the plugin
 
-Start the tested xeditai-prompt model with a compatible local inference server on port 11527 (for example `python serve.py --model path/to/xeditai-prompt-r7.gguf`). The plugin connects to that server. Use `qualify.py` for standalone qualification; `--base` on `serve.py` and `--legacy-lora` on `qualify.py` apply only to the earlier two-file development package.
+Download `xeditai-prompt-r7.gguf` from [xeditai/xeditai-prompt-GGUF](https://huggingface.co/xeditai/xeditai-prompt-GGUF) and start the tested xeditai-prompt model with a compatible local inference server on port 11527 (for example `python serve.py --model path/to/xeditai-prompt-r7.gguf`). The plugin connects to that server. Use `qualify.py` for standalone qualification; `--base` on `serve.py` and `--legacy-lora` on `qualify.py` apply only to the earlier two-file development package.
 
 In the MCP client, register the absolute path of the virtual environment Python executable with the absolute path of server.py as the argument. Use stdio. The following command starts the same server from an activated environment.
 
