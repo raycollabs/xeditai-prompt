@@ -1,10 +1,33 @@
 # xeditai-prompt
 
-The release target is a runnable **xeditai-prompt** model with tests and benchmarks tied to its exact file hash. Users should be able to load it directly. See the [model card](model/MODEL_CARD.md) for release criteria.
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Blog](https://img.shields.io/badge/Blog-xeditai.com-green)](https://xeditai.com/blog/xeditai-prompt-open-weight-llm-privacy-compliance-teamwork)
+[![Hugging Face GGUF](https://img.shields.io/badge/Hugging%20Face-xeditai%2Fxeditai--prompt--GGUF-orange?logo=huggingface)](https://huggingface.co/xeditai/xeditai-prompt-GGUF)
+[![GitHub Reader](https://img.shields.io/badge/GitHub-raycollabs%2Fxeditai--prompt--reader-black?logo=github)](https://github.com/raycollabs/xeditai-prompt-reader)
+
+**xeditai-prompt** is a 27B open-weight System 1 model and local MCP server built not just for token efficiency, but to guard **privacy**, **compliance**, and **teamwork** when coding agents build from short prompts. See the [technical write-up](https://xeditai.com/blog/xeditai-prompt-open-weight-llm-privacy-compliance-teamwork) and [model card](model/MODEL_CARD.md) for architecture, data flows, and verified metrics.
 
 The v0.1.0 tag covers the plugin and the earlier development package. The [Apache-2.0 license](LICENSE) and [attribution](NOTICE) accompany the plugin.
 
-Run a local MCP server to enhance prompts and prepare evidence-backed briefs. Review the resulting text before execution. Both the default and trade-demo profiles use xeditai-prompt on loopback. The trade-demo profile uses synthetic data.
+Run the local MCP server to enhance prompts and prepare evidence-backed implementation briefs before a coding agent edits files:
+- **Privacy (`copied_sources`):** blocks verbatim reproduction of private source locators, revisions, or passages and runs a single repair pass with the copied source withheld.
+- **Compliance (`brief_coverage`):** enforces required operational clauses (partial-fill quantities, replay recovery, Kafka acknowledgement boundaries) and returns `unavailable` if requirements remain unmet.
+- **Teamwork:** turns short user drafts into verified implementation briefs (`prepare_brief`, `enhance_prompt`) with scoped evidence lookups (`workflow_spec`, `trade_booking_rules`, `architecture_guidance`, `prompt_guidance`).
+
+Both the default and trade-demo profiles use xeditai-prompt on loopback. The trade-demo profile uses synthetic data.
+
+## Links, Install & Run
+
+| Channel / Tool | Link or Status | Command / Instructions |
+|---|---|---|
+| **Technical Write-Up** | [xeditai.com/blog/xeditai-prompt-...](https://xeditai.com/blog/xeditai-prompt-open-weight-llm-privacy-compliance-teamwork) | Architecture, horizontal data flows, and full metric tables |
+| **Hugging Face (Model)** | [xeditai/xeditai-prompt-GGUF](https://huggingface.co/xeditai/xeditai-prompt-GGUF) | `hf download xeditai/xeditai-prompt-GGUF xeditai-prompt-r7.gguf --local-dir ./model` |
+| **GitHub (MCP Plugin)** | [raycollabs/xeditai-prompt](https://github.com/raycollabs/xeditai-prompt) | `git clone --recursive https://github.com/raycollabs/xeditai-prompt.git` |
+| **GitHub (Reader Submodule)** | [raycollabs/xeditai-prompt-reader](https://github.com/raycollabs/xeditai-prompt-reader) | Pinned at `vendor/xeditai-prompt-reader` (`v0.1.0` / `0bed6f4`) |
+| **pip (Python Dependencies)** | Repo requirements (Python 3.11+; no PyPI package) | `python -m pip install -r requirements.txt` (or `requirements-win-py313.lock` on Windows Py 3.13) |
+| **llama.cpp-prism (Inference)** | Required runtime for `PTQ1_0` | `python serve.py --model model/xeditai-prompt-r7.gguf --server llama-server` |
+| **MCP Server & Tests** | Stdio MCP (`prepare_brief`, `enhance_prompt`) | `python server.py` • `XEDITAI_LIVE=1 python -B -m unittest discover -v` |
+| **Ollama** | To be published soon | Standard quantization build planned for Ollama; use `llama.cpp-prism` for `PTQ1_0` today |
 
 ## Setup
 
@@ -48,4 +71,4 @@ Run the local suite. Set XEDITAI_LIVE=1 to include the live MCP check. Set TUNRA
 python -B -m unittest discover -v
 ```
 
-These tests cover the plugin. Report the model checksum, inference settings and workflow results separately.
+These tests cover the plugin (`52/52` passing with `XEDITAI_LIVE=1` and `TUNRAI_BLUEPRINT` set against standalone `xeditai-prompt-r7.gguf` on `127.0.0.1:11527`). See the [model card](model/MODEL_CARD.md) and [technical write-up](https://xeditai.com/blog/xeditai-prompt-open-weight-llm-privacy-compliance-teamwork) for checksum, inference settings, and workflow benchmark details.
